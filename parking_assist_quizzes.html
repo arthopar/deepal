@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parking Assist Exams</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-bottom: 32px;
+    }
+
+    /* Tab bar */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .tab-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #334155;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .tab-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+    .tab-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    /* Quiz panel */
+    .quiz-panel { display: none; }
+    .quiz-panel.active { display: block; }
+
+    .quiz-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #60a5fa;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    /* Question card */
+    .question-card {
+      background: #1e293b;
+      border: 1px solid #2d3f55;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .question-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    /* Options */
+    .options { display: flex; flex-direction: column; gap: 8px; }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1.5px solid #2d3f55;
+      background: #0f172a;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .option:hover { border-color: #3b82f6; background: #172033; }
+
+    .option.selected {
+      border-color: #3b82f6;
+      background: #1d3461;
+    }
+
+    .option.correct {
+      border-color: #22c55e;
+      background: #14301f;
+    }
+
+    .option.wrong {
+      border-color: #ef4444;
+      background: #2a1010;
+    }
+
+    .option.reveal-correct {
+      border-color: #22c55e;
+      background: #14301f;
+    }
+
+    .option-key {
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #60a5fa;
+      min-width: 18px;
+      margin-top: 1px;
+    }
+
+    .option-text {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    /* Action row */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.85; }
+
+    .btn-check { background: #2563eb; color: #fff; }
+    .btn-reset { background: #334155; color: #e2e8f0; }
+
+    .feedback {
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .feedback.pass { color: #22c55e; }
+    .feedback.fail { color: #ef4444; }
+
+    /* Score bar */
+    .score-bar {
+      background: #1e293b;
+      border: 1px solid #2d3f55;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .score-text { font-size: 0.9rem; color: #94a3b8; }
+    .score-num { font-size: 1.4rem; font-weight: 800; color: #60a5fa; }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #22c55e);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Parking Assist Exams</h1>
+<p class="subtitle">Deepal ADS Feature Certification</p>
+
+<div class="tabs" id="tabBar"></div>
+<div id="quizPanels"></div>
+
+<script>
+const quizData = [
+  {
+    id: "apa",
+    title: "Quiz 1: APA — Automatic Parking Assist (泊车辅助)",
+    questions: [
+      {
+        text: "In which scenarios should you be cautious using APA?",
+        options: [
+          "The parking spot is on a steep slope, in a corner, or a narrow passage",
+          "There are low obstacles around the spot, or parking lines are covered by objects",
+          "Road surface is wet/slippery, has potholes, or height differences without guardrails (ditches, drains, cliffs, riversides, etc.)",
+          "Mechanical parking structure (automated stacker)",
+          "Poor lighting environment (bad weather, dim lighting, etc.)",
+          "There are suspended/overhanging obstacles around the parking spot"
+        ],
+        answer: [0,1,2,3,4,5]
+      },
+      {
+        text: "When using APA to park, how should you operate?",
+        options: [
+          "Drive at less than 25 km/h, find a safe suitable parking area, then press the brake to stop",
+          "Lightly press the parking button on the left side of the steering wheel, or put the car in R gear (if set to activate APA), to open the parking interface",
+          "Hold the brake, then select the target spot on the parking interface, or tap \"Custom Spot\" to drag/rotate the target frame to the right position",
+          "If the spot frame shows a flip icon, you can tap it to switch between nose-in or tail-in parking",
+          "After selecting the target spot, hold the brake and tap \"Start Parking\", then release the brake when prompted by the center console",
+          "Always monitor the surrounding environment and vehicle condition throughout the parking process"
+        ],
+        answer: [0,1,2,3,4,5]
+      },
+      {
+        text: "While using APA, if there is a risk of scraping or collision with a nearby object, what should you do?",
+        options: [
+          "Do nothing — trust the parking system to handle it",
+          "Immediately press the brake to take over",
+          "When you hear \"Caution: rollback\" warning, immediately press the brake to take over",
+          "When you hear \"Caution: rollback\" warning, ignore it"
+        ],
+        answer: [1,2]
+      },
+      {
+        text: "When someone else wants to drive your car and use APA, which actions are correct?",
+        options: [
+          "Just give them the keys — trust their driving experience",
+          "Log out of your in-car account, authorize their personal account, and guide them to learn how to use APA",
+          "Ask them to log in with their own account and pass the exam before using the car",
+          "If they don't have an authorized account, lend them your account"
+        ],
+        answer: [1,2]
+      }
+    ]
+  },
+  {
+    id: "rpa",
+    title: "Quiz 2: RPA / EPA — Remote & Exit Parking Assist",
+    questions: [
+      {
+        text: "How should you operate when using RPA (Remote Parking Assist) to park?",
+        options: [
+          "Hold the brake, select the parking spot on the center console, then tap \"Remote Parking\" button",
+          "Confirm the car is in P gear, get out and close the door",
+          "Log in to the Deepal car app on your phone, enable Bluetooth, go to \"My Car → Remote Parking Assist\"",
+          "Select \"Remote Parking Assist\", then tap \"Start Parking\" to begin",
+          "Always monitor surroundings and vehicle condition throughout the process"
+        ],
+        answer: [0,1,2,3,4]
+      },
+      {
+        text: "How should you operate when using EPA (Exit Parking Assist)?",
+        options: [
+          "Hold the brake, select the parking spot on the center console, then tap \"Exit Park\" button",
+          "Confirm the car is in P gear, take your belongings (keys, phone, etc.), get out and close the door",
+          "Keep a safe distance from the vehicle (recommended 2m–5m), the car will park itself automatically",
+          "To monitor the process, open the Deepal app → \"My Car → Remote Parking Assist → Remote Parking Assist\"",
+          "If there is risk of collision with pedestrians (especially children) or other vehicles, immediately tap \"Pause\" in the app"
+        ],
+        answer: [0,1,2,3,4]
+      },
+      {
+        text: "How should you operate when using Remote Straight-line Assist (遥控直行辅助)?",
+        options: [
+          "Log in to the Deepal app and enable Bluetooth",
+          "Go to \"My Car → Remote Parking Assist\"",
+          "Select \"Remote Straight-line Assist\", press and hold the forward or reverse button to move the car",
+          "Release the button to stop the car"
+        ],
+        answer: [0,1,2,3]
+      },
+      {
+        text: "When using RPA, which of the following practices are correct?",
+        options: [
+          "If there is a risk of scraping or collision, immediately tap \"Pause\" in the app",
+          "Keep a safe distance from the vehicle and do not stand in the parking path",
+          "After parking is complete, wait for the car to lock and power off before leaving",
+          "When someone else wants to use RPA, ask them to log in with their own account and pass the exam first",
+          "When someone else wants to use RPA, just give them the keys and lend them your account"
+        ],
+        answer: [0,1,2,3]
+      }
+    ]
+  },
+  {
+    id: "avp",
+    title: "Quiz 3: AVP — Valet Parking Assist (代客泊车辅助)",
+    questions: [
+      {
+        text: "How do you use AVP to park your vehicle?",
+        options: [
+          "Stay in the driver's seat and keep your seatbelt on",
+          "Open the ADS app, enter an indoor parking lot without a saved route, tap \"Record Route\"",
+          "Tap a parking spot marked with P on the map, then tap \"Start Parking\" to park",
+          "After the car shifts to P gear, the system generates a parking route — tap \"Got it\" and edit the parking spot info",
+          "Next time you enter that parking lot and see the grey AVP icon on the center console, pull the gear lever down twice to activate AVP",
+          "Always monitor surroundings and take over immediately when necessary"
+        ],
+        answer: [0,1,2,3,4,5]
+      },
+      {
+        text: "During AVP, in which situations must you take over immediately to prevent collision?",
+        options: [
+          "A vehicle ahead is entering or exiting a parking spot",
+          "A vehicle ahead suddenly opens its door",
+          "Your car is passing a turn, intersection, T-junction, etc.",
+          "A car suddenly cuts in from the side",
+          "Passing through a narrow lane with oncoming traffic",
+          "Your car is passing through a parking gate/barrier"
+        ],
+        answer: [0,1,2,3,4,5]
+      },
+      {
+        text: "During parking, which objects may NOT be accurately detected and require your close attention?",
+        options: [
+          "Children and pets",
+          "Pedestrians who suddenly appear around the vehicle",
+          "Low obstacles: wooden posts, fire hydrants, width-limiting barriers, construction signs, etc.",
+          "Shopping carts, trolleys, and other wheeled carts",
+          "Glass doors, fire hose cabinets"
+        ],
+        answer: [0,1,2,3,4]
+      },
+      {
+        text: "When someone else wants to drive your car and use AVP, which actions are correct?",
+        options: [
+          "Just give them the keys — trust their driving skills",
+          "Log out of your in-car account, authorize their personal account, and guide them on how to use AVP",
+          "Ask them to log in with their own authorized account and pass the exam before using the car",
+          "If they don't have an authorized account, lend them yours"
+        ],
+        answer: [1,2]
+      }
+    ]
+  },
+  {
+    id: "lcc",
+    title: "Quiz 4: LCC — Lane Cruise Control (车道巡航控制)",
+    questions: [
+      {
+        text: "Which of the following statements about LCC are correct?",
+        options: [
+          "LCC can handle all traffic, weather, and road conditions",
+          "LCC supports in-lane cruising and lane changes via turn signal lever",
+          "City LCC Plus is a feature of the ADS advanced package",
+          "You are always the fully responsible driver and bear all responsibility for safe driving",
+          "Vehicles with LiDAR have better LCC performance than those without"
+        ],
+        answer: [1,2,3,4]
+      },
+      {
+        text: "Which of the following statements about City LCC Plus are correct?",
+        options: [
+          "You must subscribe to the ADS advanced package to use City LCC Plus",
+          "City LCC Plus supports smart stop/go at straight intersections based on traffic lights",
+          "City LCC Plus supports handling intersection turns",
+          "City LCC Plus cannot assist with turning or U-turns at intersections"
+        ],
+        answer: [0,1,2]
+      },
+      {
+        text: "In which scenarios should you NOT use LCC?",
+        options: [
+          "Heavy rain, heavy snow, thick fog, or heavy smoke",
+          "Radar, cameras, or other sensors are dusty, dirty, or blocked",
+          "Poor visibility due to dust or exhaust fumes",
+          "Night driving, glare, backlight, or dim lighting conditions"
+        ],
+        answer: [0,1,2,3]
+      },
+      {
+        text: "Which of the following about activating LCC are correct?",
+        options: [
+          "LCC is suitable for roads with clear lane markings and good conditions",
+          "LCC can only be activated when the grey LCC icon is shown on the center console",
+          "To activate LCC: pull the gear lever down twice consecutively",
+          "When LCC is activated, the center console shows a blue LCC icon and your lane lines highlight in blue"
+        ],
+        answer: [0,1,2,3]
+      },
+      {
+        text: "After activating LCC, which behaviors are correct?",
+        options: [
+          "Keep seatbelt on, lightly hold the steering wheel with both hands, closely monitor surroundings",
+          "Keep right heel on the floor, foot loosely resting on the brake pedal",
+          "Pay attention to system risk warnings and respond promptly",
+          "Be ready to manually control direction and speed at any time"
+        ],
+        answer: [0,1,2,3]
+      },
+      {
+        text: "After activating LCC, which behaviors are WRONG?",
+        options: [
+          "Zoning out or falling asleep",
+          "Chatting with passengers instead of focusing on driving",
+          "Using electronics — watching streams, shows, playing games, WeChat",
+          "Taking both hands off the steering wheel"
+        ],
+        answer: [0,1,2,3]
+      },
+      {
+        text: "How should you use the turn signal lever to change lanes while using LCC?",
+        options: [
+          "Ensure the speed is appropriate and conditions allow a legal, safe, proper lane change",
+          "Carefully observe the adjacent lane and traffic behind to ensure enough space",
+          "Flick the turn signal lever, then keep both hands lightly on the wheel and focus on driving",
+          "After flicking the lever, hand everything to the system — no need to observe traffic anymore"
+        ],
+        answer: [0,1,2]
+      },
+      {
+        text: "Which road conditions are unsuitable for LCC and require active human intervention?",
+        options: [
+          "Non-aligned intersections, oversized intersections, K/H-shaped junctions, short consecutive junctions, roundabouts",
+          "Faded or confusing lane markings",
+          "Flooded, icy, or snow-covered roads; muddy or gravel roads",
+          "Roads near ditches or with significant height differences",
+          "Construction zones",
+          "Narrow roads, steep slopes, sharp curves, off-road, rural roads, mountain roads"
+        ],
+        answer: [0,1,2,3,4,5]
+      },
+      {
+        text: "When using LCC and encountering frequent environmental changes, which statements are correct?",
+        options: [
+          "At mixed pedestrian/vehicle intersections, watch for people and cars cutting in recklessly",
+          "When going straight on a green light, slow down and exit LCC if necessary for safety",
+          "Watch for pedestrians suddenly emerging from blind spots, and cars cutting in aggressively",
+          "Anticipate risks in advance and take over manually when necessary"
+        ],
+        answer: [0,1,2,3]
+      },
+      {
+        text: "When using LCC and hazards appear ahead/nearby, which situations require careful driving and possible takeover?",
+        options: [
+          "Pedestrians, cyclists, tricycles, small animals, or stationary vehicles ahead",
+          "Curbs, width barriers, fallen traffic cones, or other low/close obstacles",
+          "Road accident ahead, sudden braking of vehicle in front, or aggressive lane cutting",
+          "Encountering construction trucks or water trucks"
+        ],
+        answer: [0,1,2,3]
+      },
+      {
+        text: "When using LCC and another car suddenly cuts into your lane, what should you do?",
+        options: [
+          "Ignore it — trust the system to handle it",
+          "Honk to express dissatisfaction and flash hazard lights to warn them",
+          "Understand the system is not perfect and anticipate potential risks in advance",
+          "Manually control the direction and speed when necessary"
+        ],
+        answer: [2,3]
+      },
+      {
+        text: "When the center console shows \"Please take over immediately\" (with alert sound and voice), which statements are correct?",
+        options: [
+          "After showing \"take over immediately\", the car will automatically exit LCC",
+          "You can press the brake and control the steering wheel and speed",
+          "Avoid accidentally pressing the accelerator during takeover; release immediately if you do",
+          "Failure to take over promptly may cause accidents, property damage, or personal injury"
+        ],
+        answer: [0,1,2,3]
+      },
+      {
+        text: "When the center console shows \"Please release the accelerator\" (with voice alert), what should you do?",
+        options: [
+          "Release the accelerator immediately and stay alert",
+          "Observe surroundings and take braking measures if necessary for safety",
+          "Ignore the system prompt and keep doing what you're doing",
+          "Just release the accelerator and let the system handle the rest"
+        ],
+        answer: [0,1]
+      },
+      {
+        text: "When the LCC icon turns blue and flashes — \"long-term intervention on accelerator pedal\" — which statements are correct?",
+        options: [
+          "Blue flashing LCC icon means you are intervening in speed — LCC cannot assist with speed control at this time",
+          "When the blue LCC icon flashes, LCC still controls speed",
+          "You should actively control your speed during blue icon flashing, slow down if necessary",
+          "Accelerator intervention is temporary — sustained intervention will cause LCC to exit automatically"
+        ],
+        answer: [0,2,3]
+      },
+      {
+        text: "When the LCC icon turns grey and flashes, blue lane lines disappear, and you hear \"lane cruise paused\" — which statements are correct?",
+        options: [
+          "Grey flashing LCC icon means you are intervening in steering — LCC cannot assist with direction at this time",
+          "When the grey LCC icon flashes, LCC still controls direction",
+          "You should actively control the vehicle direction during grey icon flashing for safety",
+          "Steering intervention is temporary — sustained intervention will cause LCC to exit automatically"
+        ],
+        answer: [0,2,3]
+      },
+      {
+        text: "Which operations can actively exit LCC and take over the vehicle?",
+        options: [
+          "Press the brake",
+          "Pull the gear lever up once",
+          "Turn the steering wheel without checking if surroundings are safe first",
+          "Turn the steering wheel after confirming surroundings are safe",
+          "At high speed, be cautious about using the steering wheel method to exit LCC"
+        ],
+        answer: [0,1,3,4]
+      },
+      {
+        text: "When someone else wants to use LCC or other ADS features in your car, which actions are correct?",
+        options: [
+          "Just give them the keys — trust their experience",
+          "Ensure they log in with their own account and learn how to use ADS features",
+          "Ask them to log in with their own authorized account and pass the exam before using the car",
+          "If they don't have an authorized account, lend them yours"
+        ],
+        answer: [1,2]
+      }
+    ]
+  },
+  {
+    id: "nca",
+    title: "Quiz 5: NCA — Navigation Cruise Assist (导航巡航辅助)",
+    questions: [
+      {
+        text: "Which of the following statements about NCA are correct?",
+        options: [
+          "NCA is autonomous driving — it can handle all traffic, weather, and road conditions",
+          "This vehicle only supports highway NCA",
+          "Before using NCA, you should fully understand the differences between LCC and NCA",
+          "NCA can drive according to navigation, intelligently initiate lane changes, and adjust speed",
+          "NCA may automatically downgrade to LCC or exit automatically",
+          "You are always the fully responsible driver and bear all responsibility for safe driving"
+        ],
+        answer: [1,2,3,4,5]
+      },
+      {
+        text: "In which scenarios should you NOT use NCA?",
+        options: [
+          "Heavy rain, heavy snow, thick fog, or heavy smoke",
+          "Radar, cameras, or other sensors are dusty, dirty, or blocked",
+          "Severe dust/exhaust reducing visibility; dark/nighttime conditions",
+          "Flooded, icy, or snow-covered roads; muddy or gravel roads",
+          "Narrow roads, steep slopes, sharp curves, off-road, rural roads, mountain roads",
+          "Entering/exiting toll booths, complex intersections (asymmetric, oversized, short consecutive junctions, etc.)"
+        ],
+        answer: [0,1,2,3,4,5]
+      },
+      {
+        text: "Which of the following about using NCA are correct?",
+        options: [
+          "Before using NCA, set a destination and select a route in the ADS app",
+          "NCA can only be activated when the grey NCA icon is shown on the center console",
+          "To activate NCA: pull the gear lever down twice consecutively",
+          "When NCA is activated, the center console shows a blue NCA icon and a blue guide line appears ahead",
+          "While using NCA, you should be ready to take over at any time",
+          "The way to actively exit NCA is the same as actively exiting LCC"
+        ],
+        answer: [0,1,2,3,4,5]
+      },
+      {
+        text: "After activating NCA, which behaviors are correct?",
+        options: [
+          "Zone out, take a nap, or take hands off the steering wheel",
+          "Keep seatbelt on and lightly hold the steering wheel with both hands",
+          "Keep right heel on floor, foot loosely resting on the brake",
+          "Not focus on driving — chat with passengers instead",
+          "Watch livestreams or chat on WeChat",
+          "Closely monitor surroundings and system alerts, and respond promptly"
+        ],
+        answer: [1,2,5]
+      },
+      {
+        text: "When using NCA, which situations ahead/nearby may affect safety and require takeover?",
+        options: [
+          "Vehicle appears to be going off-route (e.g., about to miss a ramp)",
+          "Pedestrians, cyclists, tricycles, small animals, stationary vehicles, or sudden braking/cutting in by vehicles",
+          "Road accident ahead, construction zones, or oversized vehicles",
+          "Low obstacles nearby: curbs, width barriers, fallen traffic cones",
+          "Large vehicles or vegetation blocking traffic signals ahead",
+          "Temporary low traffic lights or malfunctioning traffic signals"
+        ],
+        answer: [0,1,2,3,4,5]
+      },
+      {
+        text: "When using NCA and merging from a ramp onto the highway, or changing lanes in heavy traffic, what should you do?",
+        options: [
+          "It's a good test for the system — just let it handle it",
+          "Increase attention and closely observe surroundings",
+          "Pay attention to system audio, visual, and text alerts",
+          "Manually control direction and speed when necessary"
+        ],
+        answer: [1,2,3]
+      },
+      {
+        text: "When using NCA, which of the following about manual intervention and takeover are correct?",
+        options: [
+          "Blue flashing NCA icon = you are intervening in speed — NCA cannot assist with speed at this time",
+          "Grey flashing NCA icon = you are intervening in steering — NCA cannot assist with direction at this time",
+          "If the NCA icon turns static grey or disappears, NCA has exited",
+          "During blue icon flashing, actively control your speed, slow down if necessary",
+          "During grey icon flashing, actively control your vehicle direction for safety",
+          "When the blue NCA icon turns static grey or disappears, take over immediately"
+        ],
+        answer: [0,1,2,3,4,5]
+      },
+      {
+        text: "When the center console shows \"Please take over immediately\" (with alert sound and voice), which statements are correct?",
+        options: [
+          "After showing \"take over immediately\", the car will automatically exit NCA",
+          "When taking over manually, control both the steering and the brakes simultaneously",
+          "Avoid accidentally pressing the accelerator during takeover; release immediately if you do",
+          "Failure to take over promptly may cause accidents, property damage, or personal injury"
+        ],
+        answer: [0,1,2,3]
+      }
+    ]
+  }
+];
+
+const KEYS = ["A","B","C","D","E","F"];
+
+// State: per question, set of selected indices
+const state = {};
+
+quizData.forEach(quiz => {
+  quiz.questions.forEach((_, qi) => {
+    state[`${quiz.id}_${qi}`] = { selected: new Set(), checked: false };
+  });
+});
+
+function renderScore(quiz) {
+  const total = quiz.questions.length;
+  let correct = 0;
+  quiz.questions.forEach((q, qi) => {
+    const s = state[`${quiz.id}_${qi}`];
+    if (s.checked) {
+      const sel = [...s.selected].sort().join(",");
+      const ans = [...q.answer].sort().join(",");
+      if (sel === ans) correct++;
+    }
+  });
+  const checkedCount = quiz.questions.filter((_, qi) => state[`${quiz.id}_${qi}`].checked).length;
+  const pct = checkedCount === 0 ? 0 : Math.round((correct / checkedCount) * 100);
+  return { correct, total, checkedCount, pct };
+}
+
+function buildUI() {
+  const tabBar = document.getElementById("tabBar");
+  const panels = document.getElementById("quizPanels");
+
+  quizData.forEach((quiz, qi) => {
+    // Tab
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (qi === 0 ? " active" : "");
+    btn.textContent = quiz.id.toUpperCase();
+    btn.dataset.target = quiz.id;
+    btn.onclick = () => switchTab(quiz.id);
+    tabBar.appendChild(btn);
+
+    // Panel
+    const panel = document.createElement("div");
+    panel.className = "quiz-panel" + (qi === 0 ? " active" : "");
+    panel.id = `panel_${quiz.id}`;
+
+    const title = document.createElement("div");
+    title.className = "quiz-title";
+    title.textContent = quiz.title;
+    panel.appendChild(title);
+
+    // Score bar
+    const scoreBar = document.createElement("div");
+    scoreBar.className = "score-bar";
+    scoreBar.id = `score_${quiz.id}`;
+    scoreBar.innerHTML = `
+      <div>
+        <div class="score-num" id="scoreNum_${quiz.id}">—</div>
+        <div class="score-text">Score</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="scoreFill_${quiz.id}" style="width:0%"></div></div>
+      <div style="text-align:right">
+        <div class="score-num" id="scorePct_${quiz.id}">—</div>
+        <div class="score-text">Accuracy</div>
+      </div>
+    `;
+    panel.appendChild(scoreBar);
+
+    quiz.questions.forEach((q, questionIdx) => {
+      const card = document.createElement("div");
+      card.className = "question-card";
+      card.id = `card_${quiz.id}_${questionIdx}`;
+
+      card.innerHTML = `<div class="question-label">Question ${questionIdx + 1}</div>
+        <div class="question-text">${q.text}</div>
+        <div class="options" id="opts_${quiz.id}_${questionIdx}"></div>
+        <div class="action-row">
+          <button class="btn btn-check" onclick="checkAnswer('${quiz.id}', ${questionIdx})">Check</button>
+          <button class="btn btn-reset" onclick="resetAnswer('${quiz.id}', ${questionIdx})">Reset</button>
+          <span class="feedback" id="fb_${quiz.id}_${questionIdx}"></span>
+        </div>`;
+
+      panel.appendChild(card);
+
+      // Options rendered after card is in DOM indirectly; we'll do it next
+      setTimeout(() => renderOptions(quiz, questionIdx), 0);
+    });
+
+    panels.appendChild(panel);
+  });
+}
+
+function renderOptions(quiz, questionIdx) {
+  const container = document.getElementById(`opts_${quiz.id}_${questionIdx}`);
+  if (!container) return;
+  container.innerHTML = "";
+  const q = quiz.questions[questionIdx];
+  const s = state[`${quiz.id}_${questionIdx}`];
+
+  q.options.forEach((optText, oi) => {
+    const div = document.createElement("div");
+    div.className = "option";
+    div.id = `opt_${quiz.id}_${questionIdx}_${oi}`;
+
+    if (s.checked) {
+      const isSelected = s.selected.has(oi);
+      const isCorrect = q.answer.includes(oi);
+      if (isSelected && isCorrect) div.classList.add("correct");
+      else if (isSelected && !isCorrect) div.classList.add("wrong");
+      else if (!isSelected && isCorrect) div.classList.add("reveal-correct");
+    } else if (s.selected.has(oi)) {
+      div.classList.add("selected");
+    }
+
+    div.innerHTML = `<span class="option-key">${KEYS[oi]}</span><span class="option-text">${optText}</span>`;
+
+    if (!s.checked) {
+      div.onclick = () => toggleOption(quiz.id, questionIdx, oi);
+    }
+
+    container.appendChild(div);
+  });
+}
+
+function toggleOption(quizId, questionIdx, oi) {
+  const s = state[`${quizId}_${questionIdx}`];
+  if (s.checked) return;
+  if (s.selected.has(oi)) s.selected.delete(oi);
+  else s.selected.add(oi);
+  const quiz = quizData.find(q => q.id === quizId);
+  renderOptions(quiz, questionIdx);
+}
+
+function checkAnswer(quizId, questionIdx) {
+  const s = state[`${quizId}_${questionIdx}`];
+  if (s.selected.size === 0) return;
+  s.checked = true;
+  const quiz = quizData.find(q => q.id === quizId);
+  const q = quiz.questions[questionIdx];
+  const sel = [...s.selected].sort().join(",");
+  const ans = [...q.answer].sort().join(",");
+  const fb = document.getElementById(`fb_${quizId}_${questionIdx}`);
+  fb.textContent = sel === ans ? "Correct!" : "Incorrect";
+  fb.className = "feedback " + (sel === ans ? "pass" : "fail");
+  renderOptions(quiz, questionIdx);
+  updateScore(quiz);
+}
+
+function resetAnswer(quizId, questionIdx) {
+  const s = state[`${quizId}_${questionIdx}`];
+  s.selected = new Set();
+  s.checked = false;
+  const fb = document.getElementById(`fb_${quizId}_${questionIdx}`);
+  fb.textContent = "";
+  const quiz = quizData.find(q => q.id === quizId);
+  renderOptions(quiz, questionIdx);
+  updateScore(quiz);
+}
+
+function updateScore(quiz) {
+  const { correct, checkedCount, pct } = renderScore(quiz);
+  const numEl = document.getElementById(`scoreNum_${quiz.id}`);
+  const pctEl = document.getElementById(`scorePct_${quiz.id}`);
+  const fillEl = document.getElementById(`scoreFill_${quiz.id}`);
+  numEl.textContent = checkedCount === 0 ? "—" : `${correct}/${checkedCount}`;
+  pctEl.textContent = checkedCount === 0 ? "—" : `${pct}%`;
+  fillEl.style.width = checkedCount === 0 ? "0%" : `${pct}%`;
+}
+
+function switchTab(id) {
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.target === id);
+  });
+  document.querySelectorAll(".quiz-panel").forEach(p => {
+    p.classList.toggle("active", p.id === `panel_${id}`);
+  });
+}
+
+buildUI();
+</script>
+</body>
+</html>
